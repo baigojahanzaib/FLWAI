@@ -1,0 +1,7 @@
+{
+  "name": "FLW",
+  "description": "A node-based infinite canvas for AI image and video generation workflows using Gemini and Veo.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
