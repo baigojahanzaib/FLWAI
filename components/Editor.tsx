@@ -16,6 +16,7 @@ import { NodeData, NodeType, NodeHandleSide } from '../types';
 
 // Services
 import * as Gemini from '../services/geminiService';
+import { getEffectiveApiKey } from '../services/apiKeyService';
 
 // Hooks
 import { useProjectPersistence } from '../hooks/useProjectPersistence';
@@ -142,12 +143,18 @@ const Editor: React.FC<EditorProps> = ({ projectId, onBack }) => {
   // --- API Key Check ---
   useEffect(() => {
     const checkKey = async () => {
+      // Check for AI Studio environment (iframe/embedded context)
       if ((window as any).aistudio && (window as any).aistudio.hasSelectedApiKey) {
         const has = await (window as any).aistudio.hasSelectedApiKey();
-        setHasApiKey(has);
-      } else {
-        setHasApiKey(true);
+        if (has) {
+          setHasApiKey(true);
+          return;
+        }
       }
+
+      // Check local storage or env vars
+      const key = getEffectiveApiKey();
+      setHasApiKey(!!key);
     };
     checkKey();
   }, []);
@@ -166,6 +173,14 @@ const Editor: React.FC<EditorProps> = ({ projectId, onBack }) => {
     if ((window as any).aistudio && (window as any).aistudio.openSelectKey) {
       await (window as any).aistudio.openSelectKey();
       setHasApiKey(true);
+    } else {
+      // For local input, the prompt component handles saving to localStorage.
+      // We just need to update the state here to dismiss the prompt.
+      // Re-verify the key exists just to be safe.
+      const key = getEffectiveApiKey();
+      if (key) {
+        setHasApiKey(true);
+      }
     }
   };
 
